@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ContactSaver Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <!-- Fontshare: Clash Grotesk & Satoshi -->
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@200,300,400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Satoshi', 'sans-serif'],
+                        clash: ['"Clash Grotesk"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',  // Emerald 50
+                            100: '#d1fae5', // Emerald 100
+                            200: '#a7f3d0', // Emerald 200
+                            500: '#10b981', // Emerald 500
+                            600: '#059669', // Emerald 600
+                            800: '#065f46', // Emerald 800
+                            900: '#064e3b', // Emerald 900
+                            950: '#022c22', // Emerald 950 (Dark Forest)
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(16, 185, 129, 0.15)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(circle at 50% 0%, #ecfdf5 0%, transparent 70%);
+            font-family: 'Satoshi', sans-serif;
+            color: #022c22;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, .font-clash {
+            font-family: 'Clash Grotesk', sans-serif;
+            letter-spacing: -0.01em;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(209, 250, 229, 0.5); /* Emerald tint border */
+        }
+        .contact-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .contact-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -10px rgba(5, 150, 105, 0.15); /* Emerald shadow */
+            border-color: #a7f3d0;
+        }
+        /* Avatar Gradients - Green Themed */
+        .grad-1 { background: linear-gradient(135deg, #34d399 0%, #059669 100%); } /* Emerald */
+        .grad-2 { background: linear-gradient(135deg, #a3e635 0%, #16a34a 100%); } /* Lime to Green */
+        .grad-3 { background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%); } /* Teal */
+        .grad-4 { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); } /* Deep Forest */
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-enter { animation: fadeIn 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <!-- Navbar -->
+    <nav class="glass-header sticky top-0 z-40 h-16 sm:h-20 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+            <div class="flex justify-between items-center h-full">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer group" onclick="window.location.reload()">
+                    <div class="bg-brand-600 text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform duration-300">
+                        <i class="fa-solid fa-address-book text-lg"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-lg sm:text-xl font-bold text-brand-950 font-clash leading-none">Contact<span class="text-brand-600">Saver</span></span>
+                        <span class="text-[9px] sm:text-[10px] text-brand-800/60 font-medium tracking-wider uppercase hidden sm:block">Cloud Directory</span>
+                    </div>
+                </div>
+
+                <!-- Desktop/Tablet Actions -->
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-brand-50 border border-brand-100 rounded-full">
+                        <div id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></div>
+                        <span id="status-text" class="text-[10px] font-bold uppercase tracking-wider text-brand-900/60">Offline</span>
+                    </div>
+                    
+                    <!-- Desktop Add Button -->
+                    <button onclick="openModal()" class="hidden sm:flex bg-brand-950 hover:bg-brand-800 text-white px-5 py-2.5 rounded-xl font-bold transition-all shadow-xl shadow-brand-900/10 items-center gap-2 active:scale-95 font-clash text-sm tracking-wide group">
+                        <i class="fa-solid fa-plus transition-transform group-hover:rotate-90"></i>
+                        <span>New Contact</span>
+                    </button>
+
+                    <!-- Mobile Add Icon (Header) -->
+                    <button onclick="openModal()" class="sm:hidden w-10 h-10 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center active:scale-95 active:bg-brand-100 transition-colors">
+                        <i class="fa-solid fa-plus text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toolbar -->
+    <div class="sticky top-16 sm:top-20 z-30 bg-white/80 backdrop-blur-md border-b border-brand-100/60 py-4 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <!-- Search -->
+                <div class="relative flex-grow group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-brand-900/30 group-focus-within:text-brand-600 transition-colors"></i>
+                    </div>
+                    <input type="text" id="search-input" placeholder="Search by name, company, or number..." 
+                        class="w-full bg-brand-50/50 hover:bg-white focus:bg-white border border-brand-100 rounded-2xl py-3 pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all font-medium text-brand-900 placeholder-brand-900/30">
+                </div>
+                
+                <!-- Filter Toggle -->
+                <button id="fav-filter-btn" onclick="toggleFavFilter()" 
+                    class="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl border border-brand-100 bg-white text-brand-900/70 font-bold text-xs uppercase tracking-wider font-clash hover:bg-brand-50 hover:border-brand-200 transition-all active:scale-95 shadow-sm sm:w-auto w-full">
+                    <i class="fa-regular fa-star text-base" id="fav-filter-icon"></i>
+                    <span>Favorites</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 sm:px-6 lg:px-8 max-w-7xl">
+        
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl sm:text-2xl font-semibold text-brand-950 font-clash">
+                All Contacts <span id="contact-count" class="ml-2 text-sm text-brand-600 font-medium font-sans bg-brand-100 px-2 py-0.5 rounded-md align-middle">0</span>
+            </h2>
+        </div>
+
+        <!-- Grid -->
+        <div id="contacts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-24">
+            <!-- Loading Skeleton -->
+            <div class="col-span-full py-20 flex flex-col items-center justify-center text-brand-300 animate-pulse">
+                <i class="fa-solid fa-circle-notch fa-spin text-3xl mb-3 text-brand-500"></i>
+                <span class="text-xs font-bold uppercase tracking-widest font-clash">Loading Database...</span>
+            </div>
+        </div>
+        
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center animate-enter">
+            <div class="w-20 h-20 bg-brand-50 rounded-3xl flex items-center justify-center mb-6 text-brand-300">
+                <i class="fa-solid fa-users-slash text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-950 font-clash">No contacts found</h3>
+            <p class="text-brand-900/50 text-sm max-w-xs mt-2 mx-auto">Try adjusting your search filters or add a new contact to your directory.</p>
+        </div>
+
+    </main>
+
+    <!-- Mobile Floating Action Button (FAB) -->
+    <button onclick="openModal()" class="sm:hidden fixed bottom-6 right-6 w-14 h-14 bg-brand-600 text-white rounded-full shadow-2xl shadow-brand-600/40 flex items-center justify-center z-40 active:scale-90 transition-transform">
+        <i class="fa-solid fa-plus text-xl"></i>
+    </button>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 bg-brand-950/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 transition-opacity duration-300">
+        <!-- Modal Content -->
+        <div class="bg-white w-full max-w-lg rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl transform translate-y-full sm:translate-y-10 scale-95 transition-all duration-300 max-h-[90vh] overflow-y-auto hide-scrollbar" id="modal-content">
+            
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md z-10 px-6 sm:px-8 py-6 border-b border-brand-50 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-brand-950 font-clash" id="modal-title">New Contact</h2>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-brand-50 text-brand-400 hover:bg-brand-100 hover:text-brand-700 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="contact-form" class="px-6 sm:px-8 py-8 space-y-6">
+                <input type="hidden" id="edit-doc-id">
+
+                <!-- Type Toggle -->
+                <div class="bg-brand-50 p-1.5 rounded-2xl flex border border-brand-100">
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="contactType" value="personal" class="peer sr-only" checked onchange="toggleBusinessFields()">
+                        <div class="py-2.5 text-center rounded-xl text-[11px] font-bold uppercase tracking-wider text-brand-400 transition-all peer-checked:bg-white peer-checked:text-brand-600 peer-checked:shadow-sm font-clash">
+                            Personal
+                        </div>
+                    </label>
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="contactType" value="business" class="peer sr-only" onchange="toggleBusinessFields()">
+                        <div class="py-2.5 text-center rounded-xl text-[11px] font-bold uppercase tracking-wider text-brand-400 transition-all peer-checked:bg-white peer-checked:text-brand-600 peer-checked:shadow-sm font-clash">
+                            Business
+                        </div>
+                    </label>
+                </div>
+
+                <div class="space-y-5">
+                    <div class="group">
+                        <label class="block text-[10px] font-black uppercase text-brand-300 tracking-widest mb-2 ml-1 font-clash group-focus-within:text-brand-600 transition-colors">Name</label>
+                        <input type="text" id="inp-name" required class="w-full px-5 py-3.5 bg-brand-50/50 border border-brand-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none font-semibold text-brand-900 placeholder-brand-200" placeholder="Jane Doe">
+                    </div>
+                    <div class="group">
+                        <label class="block text-[10px] font-black uppercase text-brand-300 tracking-widest mb-2 ml-1 font-clash group-focus-within:text-brand-600 transition-colors">Phone</label>
+                        <input type="tel" id="inp-number" required class="w-full px-5 py-3.5 bg-brand-50/50 border border-brand-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none font-mono font-medium text-brand-900 placeholder-brand-200" placeholder="+1 (555) 000-0000">
+                    </div>
+                    <div class="group">
+                        <label class="block text-[10px] font-black uppercase text-brand-300 tracking-widest mb-2 ml-1 font-clash group-focus-within:text-brand-600 transition-colors">Location</label>
+                        <input type="text" id="inp-place" class="w-full px-5 py-3.5 bg-brand-50/50 border border-brand-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none font-medium text-brand-900 placeholder-brand-200" placeholder="City, Country">
+                    </div>
+                </div>
+
+                <!-- Animated Business Section -->
+                <div id="business-fields" class="hidden space-y-5 pt-4 border-t border-brand-50 animate-enter">
+                    <div class="flex items-center gap-2 text-brand-600 font-bold text-xs uppercase tracking-widest font-clash">
+                        <i class="fa-solid fa-briefcase"></i> Work Details
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="group">
+                            <label class="block text-[10px] font-black uppercase text-brand-300 tracking-widest mb-2 font-clash group-focus-within:text-brand-600 transition-colors">Company</label>
+                            <input type="text" id="inp-company" class="w-full px-4 py-3 bg-brand-50/50 border border-brand-100 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-sm font-semibold text-brand-900">
+                        </div>
+                        <div class="group">
+                            <label class="block text-[10px] font-black uppercase text-brand-300 tracking-widest mb-2 font-clash group-focus-within:text-brand-600 transition-colors">Role</label>
+                            <input type="text" id="inp-position" class="w-full px-4 py-3 bg-brand-50/50 border border-brand-100 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-sm font-semibold text-brand-900">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 pb-2">
+                    <button type="submit" id="submit-btn" class="w-full bg-brand-950 text-white py-4 rounded-2xl font-bold shadow-xl shadow-brand-900/20 hover:bg-brand-800 transition-all flex justify-center items-center gap-2 font-clash tracking-wide uppercase text-xs active:scale-[0.98]">
+                        <span id="submit-btn-text">Save Contact</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="delete-modal" class="fixed inset-0 bg-brand-950/60 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-[2rem] max-w-sm w-full shadow-2xl text-center transform scale-100 transition-all">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
+                <i class="fa-solid fa-trash-can text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-950 mb-2 font-clash">Delete Contact?</h3>
+            <p class="text-brand-900/60 text-sm mb-8 leading-relaxed font-medium">This action cannot be undone. The contact will be removed from the global directory.</p>
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-3 bg-brand-50 text-brand-700 rounded-xl font-bold hover:bg-brand-100 font-clash tracking-wide text-xs uppercase">Cancel</button>
+                <button id="confirm-delete-btn" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-bold hover:bg-red-600 font-clash tracking-wide text-xs uppercase shadow-lg shadow-red-500/30">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] transform translate-y-20 opacity-0 transition-all duration-500 bg-brand-950 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-brand-800 pointer-events-none">
+        <i class="fa-solid fa-circle-check text-brand-400"></i>
+        <span id="toast-msg" class="text-xs font-bold font-clash tracking-wide uppercase">Successful</span>
+    </div>
+
+    <!-- Firebase & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, query, deleteDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Config ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAa-dboD2E9BtHDCHFiL26R0eUFpYmgJbs",
+            authDomain: "contact-74f93.firebaseapp.com",
+            projectId: "contact-74f93",
+            storageBucket: "contact-74f93.firebasestorage.app",
+            messagingSenderId: "810286094076",
+            appId: "1:810286094076:web:fd974fdcd98e012a31a979",
+            measurementId: "G-QHQ0CM0XNP"
+        };
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'contact-pro-74f93';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- State ---
+        let currentUser = null;
+        let allContacts = [];
+        let searchTerm = "";
+        let filterFavorites = false;
+        let deleteTargetId = null;
+
+        // Path Strategy
+        const getPublicRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'contacts');
+        const getPublicDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'contacts', id);
+
+        // --- Auth ---
+        async function authenticate() {
+            try {
+                await signInAnonymously(auth);
+            } catch (err) {
+                console.error("Auth error", err);
+                updateStatus(false);
+            }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                updateStatus(true);
+                syncDatabase();
+            } else {
+                updateStatus(false);
+            }
+        });
+
+        function updateStatus(isOnline) {
+            const statusEl = document.getElementById('status-text');
+            const dotEl = document.getElementById('status-dot');
+            if(isOnline) {
+                statusEl.innerText = "Cloud Active";
+                dotEl.className = "w-2 h-2 rounded-full bg-brand-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]";
+            } else {
+                statusEl.innerText = "Offline";
+                dotEl.className = "w-2 h-2 rounded-full bg-red-500";
+            }
+        }
+
+        // --- Database Sync ---
+        function syncDatabase() {
+            onSnapshot(getPublicRef(), (snapshot) => {
+                allContacts = [];
+                snapshot.forEach(d => allContacts.push({ id: d.id, ...d.data() }));
+                allContacts.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                renderUI();
+            }, (error) => console.error("Sync error", error));
+        }
+
+        // --- Rendering ---
+        function renderUI() {
+            const grid = document.getElementById('contacts-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countBadge = document.getElementById('contact-count');
+            
+            if(!grid) return;
+
+            // Filters
+            let filtered = allContacts;
+            if (searchTerm) {
+                const s = searchTerm.toLowerCase();
+                filtered = filtered.filter(c => 
+                    (c.name || '').toLowerCase().includes(s) || 
+                    (c.number || '').includes(s) || 
+                    (c.place || '').toLowerCase().includes(s) ||
+                    (c.company || '').toLowerCase().includes(s)
+                );
+            }
+            if (filterFavorites) filtered = filtered.filter(c => c.isFavorite);
+
+            // Update Count
+            if(countBadge) countBadge.innerText = filtered.length;
+            
+            grid.innerHTML = '';
+
+            // Empty State
+            if (filtered.length === 0) {
+                if(emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+            if(emptyState) emptyState.classList.add('hidden');
+
+            // Render Cards
+            filtered.forEach((contact, idx) => {
+                const initial = (contact.name || "?").charAt(0).toUpperCase();
+                const gradClass = `grad-${(idx % 4) + 1}`;
+                const isBiz = contact.type === 'business';
+
+                const card = document.createElement('div');
+                card.className = "contact-card rounded-[1.5rem] p-6 flex flex-col relative group overflow-hidden animate-enter";
+                card.style.animationDelay = `${idx * 50}ms`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl ${gradClass} flex items-center justify-center text-white font-bold text-lg shadow-md font-clash">
+                                ${initial}
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-brand-950 leading-tight font-clash text-lg truncate max-w-[140px] sm:max-w-[180px]">${esc(contact.name)}</h3>
+                                <p class="text-[10px] font-black uppercase tracking-widest ${isBiz ? 'text-brand-600' : 'text-brand-400'} mt-1 font-clash">
+                                    ${isBiz ? 'Business' : 'Personal'}
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="window.toggleFavorite('${contact.id}', ${contact.isFavorite})" class="transition-all p-2 rounded-xl hover:bg-brand-50 ${contact.isFavorite ? 'text-amber-400' : 'text-brand-200 hover:text-amber-400'}">
+                            <i class="${contact.isFavorite ? 'fa-solid' : 'fa-regular'} fa-star text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center justify-between bg-brand-50/50 p-3 rounded-xl border border-brand-100 group/phone cursor-pointer hover:border-brand-200 hover:bg-brand-50/80 transition-all" onclick="window.copyNumber('${esc(contact.number)}')">
+                            <div class="flex items-center gap-3 overflow-hidden">
+                                <i class="fa-solid fa-phone text-xs text-brand-300"></i>
+                                <span class="font-mono font-bold text-brand-900 text-sm truncate tracking-tight">${esc(contact.number)}</span>
+                            </div>
+                            <i class="fa-regular fa-copy text-[10px] text-brand-300 opacity-0 group-hover/phone:opacity-100 transition-opacity"></i>
+                        </div>
+                        
+                        ${contact.place ? `
+                        <div class="flex items-center gap-3 px-3">
+                            <i class="fa-solid fa-location-dot text-[10px] text-brand-300"></i>
+                            <span class="text-xs font-bold text-brand-800 truncate font-clash tracking-wide">${esc(contact.place)}</span>
+                        </div>
+                        ` : ''}
+
+                        ${isBiz ? `
+                        <div class="pt-4 mt-1 border-t border-brand-50 space-y-1.5 px-1">
+                            <div class="flex items-center gap-2 text-[10px] font-bold text-brand-400 uppercase tracking-tight font-clash">
+                                <i class="fa-solid fa-building text-[9px] text-brand-300"></i> ${esc(contact.company || 'N/A')}
+                            </div>
+                            <div class="flex items-center gap-2 text-[10px] font-bold text-brand-400 uppercase tracking-tight font-clash">
+                                <i class="fa-solid fa-user-tag text-[9px] text-brand-300"></i> ${esc(contact.position || 'N/A')}
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="flex gap-2 mt-auto pt-4 border-t border-brand-50">
+                        <button onclick='window.openEditModal(${JSON.stringify(contact).replace(/'/g, "&#39;")})' 
+                            class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest text-brand-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-all flex items-center justify-center gap-1.5 font-clash border border-transparent hover:border-brand-100">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </button>
+                        <button onclick="window.confirmDelete('${contact.id}')" 
+                            class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest text-brand-300 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all flex items-center justify-center gap-1.5 font-clash border border-transparent hover:border-red-100">
+                            <i class="fa-solid fa-trash-can"></i> Del
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Interaction Logic ---
+        window.toggleFavFilter = () => {
+            filterFavorites = !filterFavorites;
+            const btn = document.getElementById('fav-filter-btn');
+            const icon = document.getElementById('fav-filter-icon');
+            
+            if(!btn || !icon) return;
+
+            if (filterFavorites) {
+                btn.classList.add('bg-brand-950', 'text-white', 'border-brand-950');
+                btn.classList.remove('bg-white', 'text-brand-600', 'border-brand-100');
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+            } else {
+                btn.classList.remove('bg-brand-950', 'text-white', 'border-brand-950');
+                btn.classList.add('bg-white', 'text-brand-600', 'border-brand-100');
+                icon.classList.remove('fa-solid');
+                icon.classList.add('fa-regular');
+            }
+            renderUI();
+        };
+
+        const searchInput = document.getElementById('search-input');
+        if(searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value.trim();
+                renderUI();
+            });
+        }
+
+        // --- Modal Logic ---
+        window.openModal = () => {
+            const form = document.getElementById('contact-form');
+            if(form) form.reset();
+            
+            document.getElementById('edit-doc-id').value = "";
+            document.getElementById('modal-title').innerText = "New Contact";
+            const sBtn = document.getElementById('submit-btn');
+            if(sBtn) sBtn.innerHTML = '<span id="submit-btn-text">Save Contact</span>';
+            
+            document.querySelector('input[value="personal"]').checked = true;
+            toggleBusinessFields();
+            
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                content.classList.remove('translate-y-full', 'scale-95');
+                content.classList.add('translate-y-0', 'scale-100');
+            });
+        };
+
+        window.closeModal = () => {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            
+            overlay.classList.add('opacity-0');
+            content.classList.add('translate-y-full', 'scale-95');
+            content.classList.remove('translate-y-0', 'scale-100');
+            
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+        };
+
+        window.toggleBusinessFields = () => {
+            const type = document.querySelector('input[name="contactType"]:checked').value;
+            const fields = document.getElementById('business-fields');
+            if(type === 'business') {
+                fields.classList.remove('hidden');
+            } else {
+                fields.classList.add('hidden');
+            }
+        };
+
+        // --- CRUD Logic ---
+        document.getElementById('contact-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const docId = document.getElementById('edit-doc-id').value;
+            const type = document.querySelector('input[name="contactType"]:checked').value;
+            const btn = document.getElementById('submit-btn');
+            
+            // Get values
+            const name = document.getElementById('inp-name').value.trim();
+            const number = document.getElementById('inp-number').value.trim();
+            const place = document.getElementById('inp-place').value.trim();
+            
+            const data = { name, number, place, type, updatedAt: serverTimestamp() };
+
+            if (type === 'business') {
+                data.company = document.getElementById('inp-company').value.trim();
+                data.position = document.getElementById('inp-position').value.trim();
+            } else {
+                data.company = ""; data.position = "";
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...`;
+
+            try {
+                if (docId) {
+                    await updateDoc(getPublicDoc(docId), data);
+                    showToast("UPDATED SUCCESSFULLY");
+                } else {
+                    await addDoc(getPublicRef(), { 
+                        ...data, 
+                        isFavorite: false, 
+                        createdAt: serverTimestamp(),
+                        createdBy: currentUser.uid 
+                    });
+                    showToast("ADDED SUCCESSFULLY");
+                }
+                closeModal();
+            } catch (err) {
+                console.error(err);
+                showToast("OPERATION FAILED");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        window.openEditModal = (contact) => {
+            document.getElementById('edit-doc-id').value = contact.id;
+            document.getElementById('inp-name').value = contact.name || '';
+            document.getElementById('inp-number').value = contact.number || '';
+            document.getElementById('inp-place').value = contact.place || '';
+            
+            const radio = document.querySelector(`input[name="contactType"][value="${contact.type}"]`);
+            if(radio) radio.checked = true;
+            
+            if (contact.type === 'business') {
+                document.getElementById('inp-company').value = contact.company || '';
+                document.getElementById('inp-position').value = contact.position || '';
+            }
+
+            document.getElementById('modal-title').innerText = "Edit Contact";
+            document.getElementById('submit-btn').innerHTML = '<span id="submit-btn-text">Update Contact</span>';
+            
+            toggleBusinessFields();
+            
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                content.classList.remove('translate-y-full', 'scale-95');
+                content.classList.add('translate-y-0', 'scale-100');
+            });
+        };
+
+        window.toggleFavorite = async (id, currentStatus) => {
+            if (!currentUser) return;
+            try {
+                await updateDoc(getPublicDoc(id), { isFavorite: !currentStatus });
+            } catch (e) { console.error(e); }
+        };
+
+        // --- Delete Logic ---
+        window.confirmDelete = (id) => {
+            deleteTargetId = id;
+            document.getElementById('delete-modal').classList.remove('hidden');
+            document.getElementById('delete-modal').classList.add('flex');
+        };
+
+        window.closeDeleteModal = () => {
+            document.getElementById('delete-modal').classList.add('hidden');
+            document.getElementById('delete-modal').classList.remove('flex');
+            deleteTargetId = null;
+        };
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+            if (!currentUser || !deleteTargetId) return;
+            try {
+                await deleteDoc(getPublicDoc(deleteTargetId));
+                showToast("CONTACT DELETED");
+            } catch (e) { console.error(e); }
+            closeDeleteModal();
+        });
+
+        // --- Utils ---
+        window.copyNumber = (num) => {
+            const area = document.createElement('textarea');
+            area.value = num;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+            showToast("COPIED NUMBER");
+        };
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            const m = document.getElementById('toast-msg');
+            m.innerText = msg;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function esc(t) { return t ? t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : ""; }
+
+        authenticate();
+        window.toggleBusinessFields = toggleBusinessFields;
+    </script>
+</body>
+</html>
